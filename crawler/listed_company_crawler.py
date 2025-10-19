@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -281,9 +282,14 @@ def main(argv: Optional[List[str]] = None) -> None:
     args = _parse_arguments(argv)
 
     crawler = ListedCompanyCrawler(timeout=args.timeout, pause=args.pause)
-    companies = list(
-        crawler.iter_companies(page_size=args.page_size, max_pages=args.max_pages)
-    )
+
+    try:
+        companies = list(
+            crawler.iter_companies(page_size=args.page_size, max_pages=args.max_pages)
+        )
+    except RuntimeError as exc:
+        print(f"抓取失败：{exc}", file=sys.stderr)
+        raise SystemExit(1) from exc
 
     if args.output:
         crawler.export_to_csv(companies, args.output)
