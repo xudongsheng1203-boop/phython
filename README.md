@@ -6,24 +6,65 @@
 
 - `CRS_境外金融账户交易申报说明（FIFO版）.md`：申报口径、数据字段、模板与注意事项。
 
-## 2. 典型使用场景（你当前这种）
+## 2. 在你电脑本地建议的文件夹层级（可直接照抄）
+
+先建立一个总目录（例如 `crs_tax_work`），结构如下：
+
+```text
+crs_tax_work/
+├─ tools/                         # 放脚本
+│  ├─ fifo_tax_report.py
+│  └─ pdf_to_transactions.py
+├─ data/
+│  ├─ raw_pdfs/                   # 原始PDF（按券商分目录）
+│  │  ├─ tiger/
+│  │  ├─ zunjia/
+│  │  └─ bbae/
+│  ├─ draft_csv/                  # PDF转出的草稿CSV
+│  ├─ checked_csv/                # 人工复核后的正式CSV
+│  └─ output/                     # FIFO脚本输出结果
+└─ docs/
+   └─ CRS_境外金融账户交易申报说明（FIFO版）.md
+```
+
+### 一键创建目录命令（Mac/Linux）
+
+```bash
+mkdir -p crs_tax_work/{tools,data/raw_pdfs/{tiger,zunjia,bbae},data/draft_csv,data/checked_csv,data/output,docs}
+```
+
+### Windows PowerShell 创建目录
+
+```powershell
+mkdir crs_tax_work
+mkdir crs_tax_work\tools
+mkdir crs_tax_work\data\raw_pdfs\tiger
+mkdir crs_tax_work\data\raw_pdfs\zunjia
+mkdir crs_tax_work\data\raw_pdfs\bbae
+mkdir crs_tax_work\data\draft_csv
+mkdir crs_tax_work\data\checked_csv
+mkdir crs_tax_work\data\output
+mkdir crs_tax_work\docs
+```
+
+## 3. 典型使用场景（你当前这种）
 
 对方提供的主要是 **PDF / 扫描件**（如尊嘉、老虎、BBAE 对账单），可按两步走：
 
 1) 先用 `pdf_to_transactions.py` 把 PDF 预处理为 `transactions_draft.csv`（草稿，需人工复核）。
 2) 再把复核后的 CSV 输入 `fifo_tax_report.py` 生成年度汇总与 FIFO 明细。
 
-## 3. 本地工具
+## 4. 本地工具
 
-### 3.1 `pdf_to_transactions.py`（PDF/扫描件 -> CSV草稿）
+### 4.1 `pdf_to_transactions.py`（PDF/扫描件 -> CSV草稿）
 
 ```bash
 python pdf_to_transactions.py \
-  --input-dir ./pdfs_tiger \
+  --input-dir ./data/raw_pdfs/tiger \
   --account TIGER_US \
   --default-currency USD \
   --default-fx 7.10 \
-  --output transactions_draft.csv
+  --output ./data/draft_csv/tiger_draft.csv
 ```
 
 - 支持优先读取文本型 PDF（`pdftotext`）。
@@ -32,17 +73,17 @@ python pdf_to_transactions.py \
 
 > 建议按券商分别跑一次（例如 `TIGER_US`、`ZUNJIA_HK`、`BBAE_US`），最后合并 CSV 统一复核。
 
-### 3.2 `fifo_tax_report.py`（复核CSV -> 申报底稿）
+### 4.2 `fifo_tax_report.py`（复核CSV -> 申报底稿）
 
 ```bash
-python fifo_tax_report.py --input transactions_checked.csv --out-dir output
+python fifo_tax_report.py --input ./data/checked_csv/transactions_checked.csv --out-dir ./data/output
 ```
 
 输出：
-- `output/annual_summary.csv`（年度汇总）
-- `output/fifo_match_details.csv`（FIFO 匹配明细）
+- `data/output/annual_summary.csv`（年度汇总）
+- `data/output/fifo_match_details.csv`（FIFO 匹配明细）
 
-## 4. 运行环境
+## 5. 运行环境
 
 - Python 3.9+
 - `fifo_tax_report.py` 无第三方依赖（仅标准库）
@@ -50,7 +91,7 @@ python fifo_tax_report.py --input transactions_checked.csv --out-dir output
   - `pdftotext`（推荐）
   - 或 `pdftoppm` + `tesseract`（OCR兜底）
 
-## 5. 输入 CSV 格式（给 FIFO 脚本）
+## 6. 输入 CSV 格式（给 FIFO 脚本）
 
 字段名固定：
 
@@ -67,7 +108,7 @@ python fifo_tax_report.py --input transactions_checked.csv --out-dir output
 - `withheld_tax`：预提税（可空）
 - `fx_to_cny`：汇率（1 单位原币对应人民币）
 
-## 6. 快速测试
+## 7. 快速测试
 
 ```bash
 python fifo_tax_report.py --input examples/sample_transactions.csv --out-dir output
