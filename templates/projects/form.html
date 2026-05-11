@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block content %}
+<h1 class="h3 mb-3">{{ title }}</h1>
+<form method="post" class="card card-body shadow-sm">
+  <h2 class="h5">基础信息</h2><div class="row g-3">
+    {% for name,label,type in [('sequence_no','序号','number'),('project_code','项目编码','text'),('company_name','企业名称','text'),('region','区域','text'),('project_type','项目类型','text'),('group_name','组别','text'),('salesperson','销售','text'),('project_owner','项目跟进负责人','text')] %}<div class="col-md-3"><label class="form-label">{{ label }}</label><input type="{{ type }}" class="form-control" name="{{ name }}" value="{{ project[name] or '' }}" {% if name=='company_name' %}required{% endif %}></div>{% endfor %}
+    <div class="col-md-3"><label class="form-label">项目状态</label><select class="form-select" name="project_status">{% for s in statuses %}<option {% if project.project_status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="col-12"><label class="form-label">客户核心需求/情况说明</label><textarea class="form-control" name="customer_need" rows="3">{{ project.customer_need or '' }}</textarea></div>
+    <div class="col-12"><label class="form-label">预计可转换项目</label><textarea class="form-control" name="expected_conversion_project" rows="2">{{ project.expected_conversion_project or '' }}</textarea></div>
+  </div><hr><h2 class="h5">合同与收款</h2><div class="row g-3">
+    {% for name,label,type in [('contract_amount','合同金额','number'),('annual_payment_amount','年付款金额','number'),('payment_status','是否付款或定金','text'),('payment_date','付款时间','date'),('payment_year','付款年份','number'),('payment_month','付款月份','text'),('contract_start_date','合同开始日','date'),('contract_end_date','合同结束日','date'),('is_renewed','是否续费','text'),('renewal_period','续费周期','text'),('renewal_amount','续费金额','number'),('expected_renewal_rate','预计续费率','number'),('estimated_man_days','持续总时长','number')] %}<div class="col-md-3"><label class="form-label">{{ label }}</label><input type="{{ type }}" step="0.01" class="form-control" name="{{ name }}" value="{% if 'date' in name or name=='payment_date' %}{{ project[name]|date if project[name] else '' }}{% else %}{{ project[name] or '' }}{% endif %}"></div>{% endfor %}
+    <div class="col-md-6"><label class="form-label">首年度沟通内容合集</label><textarea class="form-control" name="first_year_communication" rows="3">{{ project.first_year_communication or '' }}</textarea></div>
+    <div class="col-md-6"><label class="form-label">第一轮续费周期</label><textarea class="form-control" name="first_renewal_cycle" rows="3">{{ project.first_renewal_cycle or '' }}</textarea></div>
+  </div><div class="mt-4"><button class="btn btn-primary">保存</button><a class="btn btn-outline-secondary" href="{{ url_for('project_list') }}">返回</a></div>
+</form>{% endblock %}

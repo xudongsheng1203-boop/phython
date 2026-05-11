@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% from '_macros.html' import risk_badge, status_badge %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3">首页驾驶舱</h1><a class="btn btn-primary" href="{{ url_for('project_new') }}">新增项目</a></div>
+<div class="row g-3 mb-4">
+{% for label, value, color in [('项目总数',stats.project_total,'primary'),('已付款项目数',stats.paid_count,'success'),('未付款项目数',stats.unpaid_count,'warning'),('本年合同金额合计',stats.contract_amount_this_year|amount,'info'),('本年已收金额合计',stats.received_amount_this_year|amount,'success'),('续费客户数',stats.renewal_count,'primary'),('即将到期客户数',stats.expiring_count,'danger'),('高风险事项数',stats.high_risk_count,'danger'),('待处理跟进事项数',stats.pending_followup_count,'warning')] %}
+  <div class="col-6 col-md-4 col-xl"><div class="card metric-card border-0 shadow-sm"><div class="card-body"><div class="text-muted small">{{ label }}</div><div class="fs-4 fw-bold text-{{ color }}">{{ value }}</div></div></div></div>
+{% endfor %}
+</div>
+<div class="row g-4">
+  <div class="col-lg-6">{% set title='最近新增项目' %}{% set projects=recent_projects %}{% include 'projects/_mini_table.html' %}</div>
+  <div class="col-lg-6">{% set title='即将到期项目（60天内）' %}{% set projects=expiring_projects %}{% include 'projects/_mini_table.html' %}</div>
+  <div class="col-lg-6">{% set title='未付款项目' %}{% set projects=unpaid_projects %}{% include 'projects/_mini_table.html' %}</div>
+  <div class="col-lg-6"><div class="card shadow-sm"><div class="card-header fw-bold">高风险项目</div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>企业</th><th>类型</th><th>等级</th><th>责任人</th></tr></thead><tbody>{% for risk in high_risks %}<tr><td><a href="{{ url_for('project_detail', project_id=risk.project_id) }}">{{ risk.project.company_name }}</a></td><td>{{ risk.risk_type or '-' }}</td><td>{{ risk_badge(risk.risk_level) }}</td><td>{{ risk.owner or '-' }}</td></tr>{% else %}<tr><td colspan="4" class="text-center text-muted">暂无数据</td></tr>{% endfor %}</tbody></table></div></div></div>
+  <div class="col-12"><div class="card shadow-sm"><div class="card-header fw-bold">最近跟进记录</div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>日期</th><th>企业</th><th>类型</th><th>内容</th><th>状态</th><th>责任人</th></tr></thead><tbody>{% for item in recent_followups %}<tr><td>{{ item.followup_date|date }}</td><td><a href="{{ url_for('project_detail', project_id=item.project_id) }}">{{ item.project.company_name }}</a></td><td>{{ item.followup_type or '-' }}</td><td class="text-truncate max-360">{{ item.content or '-' }}</td><td>{{ status_badge(item.current_status) }}</td><td>{{ item.owner or '-' }}</td></tr>{% else %}<tr><td colspan="6" class="text-center text-muted">暂无数据</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+body { background: #f5f7fb; color: #243042; }
+.navbar.bg-primary { background: #164a8b !important; }
+.card { border-radius: 0.75rem; }
+.table { font-size: 0.92rem; }
+.table thead th { background: #f1f4f8; color: #526071; white-space: nowrap; }
+.table td, .table th { vertical-align: middle; }
+.metric-card { min-height: 96px; }
+.max-360 { max-width: 360px; }
+.badge { font-weight: 600; }
+.form-label { font-weight: 600; color: #4c596a; }
+footer { background: #fff; }
