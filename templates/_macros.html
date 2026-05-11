@@ -1,0 +1,7 @@
+{% macro badge(text, kind='secondary') -%}<span class="badge text-bg-{{ kind }}">{{ text or '-' }}</span>{%- endmacro %}
+{% macro risk_badge(level) -%}
+  {% set color = {'低':'success','中':'warning','高':'danger','重大':'dark'}.get(level, 'secondary') %}<span class="badge text-bg-{{ color }}">{{ level or '-' }}</span>
+{%- endmacro %}
+{% macro status_badge(text) -%}
+  {% set color = {'已完成':'success','已续费':'success','已收款':'success','进行中':'primary','待付款':'warning','待处理':'warning','逾期未续费':'danger','重点跟进':'danger','暂停':'secondary','终止':'dark'}.get(text, 'secondary') %}<span class="badge text-bg-{{ color }}">{{ text or '-' }}</span>
+{%- endmacro %}
